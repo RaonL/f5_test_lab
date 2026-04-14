@@ -1,0 +1,8 @@
+*.log
+*.pcap
+*.qcow2
+*.img
+*.iso
+*.tmp
+clab-*
+__pycache__/

@@ -1,0 +1,40 @@
+name: nginx-apigw
+topology:
+  nodes:
+    # API Gateway (nginx)
+    apigw:
+      kind: linux
+      image: nginx:latest
+      ports:
+        - 8080:80
+      exec:
+        - bash -c "apt-get update -qq && apt-get install -y -qq iproute2 curl"
+      binds:
+        - apigw.conf:/etc/nginx/conf.d/default.conf
+
+    # User API 서비스
+    user-api:
+      kind: linux
+      image: nginx:latest
+      exec:
+        - bash -c "echo '{\"users\":[{\"id\":1,\"name\":\"Kim\"},{\"id\":2,\"name\":\"Lee\"}]}' > /usr/share/nginx/html/index.html"
+        - bash -c "mkdir -p /usr/share/nginx/html/users && echo '{\"id\":1,\"name\":\"Kim\",\"email\":\"kim@test.com\"}' > /usr/share/nginx/html/users/1.html"
+
+    # Product API 서비스
+    product-api:
+      kind: linux
+      image: nginx:latest
+      exec:
+        - bash -c "echo '{\"products\":[{\"id\":1,\"name\":\"Laptop\",\"price\":1200},{\"id\":2,\"name\":\"Phone\",\"price\":800}]}' > /usr/share/nginx/html/index.html"
+
+    # Order API 서비스
+    order-api:
+      kind: linux
+      image: nginx:latest
+      exec:
+        - bash -c "echo '{\"orders\":[{\"id\":101,\"user_id\":1,\"product_id\":1,\"status\":\"delivered\"}]}' > /usr/share/nginx/html/index.html"
+
+  links:
+    - endpoints: ["apigw:eth1", "user-api:eth1"]
+    - endpoints: ["apigw:eth2", "product-api:eth1"]
+    - endpoints: ["apigw:eth3", "order-api:eth1"]
